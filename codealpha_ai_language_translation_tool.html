@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeAlpha — AI Language Translation Tool (Task 1)</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#1e1b4b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-brand-100 selection:text-brand-700">
+
+  <!-- Top Navigation / Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-indigo-700 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+          <i class="fa-solid fa-language text-xl"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">CodeAlpha</h1>
+            <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 border border-brand-200">
+              AI Internship • Task 1
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 font-medium">Neural AI Language Translation Tool</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button
+          id="historyToggleBtn"
+          type="button"
+          class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 transition-all"
+          title="View recent translations"
+        >
+          <i class="fa-solid fa-clock-rotate-left text-brand-600"></i>
+          <span class="hidden sm:inline">History</span>
+          <span id="historyBadge" class="inline-flex items-center justify-center px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-slate-200 text-slate-700">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- Status / Error Toast Banner -->
+    <div id="statusBanner" class="hidden mb-5 rounded-xl p-4 border flex items-center justify-between gap-3 transition-all duration-300">
+      <div class="flex items-center gap-3">
+        <i id="statusIcon" class="fa-solid fa-circle-info text-lg"></i>
+        <p id="statusText" class="text-sm font-medium"></p>
+      </div>
+      <button id="closeBannerBtn" type="button" class="text-current opacity-70 hover:opacity-100 p-1 rounded-lg">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <!-- Quick Sample Phrases Bar -->
+    <section class="mb-5">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 mr-1">
+          <i class="fa-solid fa-sparkles text-brand-500 mr-1"></i>Try a sample:
+        </span>
+        <button type="button" data-sample="Hello! Welcome to my CodeAlpha Artificial Intelligence internship project." data-lang="auto" class="sample-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white hover:bg-brand-50 text-slate-600 hover:text-brand-700 border border-slate-200 hover:border-brand-200 transition-all shadow-2xs">
+          English Greeting
+        </button>
+        <button type="button" data-sample="La inteligencia artificial está transformando la forma en que nos comunicamos en todo el mundo." data-lang="auto" class="sample-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white hover:bg-brand-50 text-slate-600 hover:text-brand-700 border border-slate-200 hover:border-brand-200 transition-all shadow-2xs">
+          Spanish (Auto-Detect)
+        </button>
+        <button type="button" data-sample="செயற்கை நுண்ணறிவு மனித வாழ்க்கையை எளிதாகவும் திறமையாகவும் மாற்றுகிறது." data-lang="auto" class="sample-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white hover:bg-brand-50 text-slate-600 hover:text-brand-700 border border-slate-200 hover:border-brand-200 transition-all shadow-2xs">
+          Tamil (Auto-Detect)
+        </button>
+        <button type="button" data-sample="人工知能技術の発展により、言語の壁を越えたリアルタイムなコミュニケーションが可能になりました。" data-lang="auto" class="sample-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white hover:bg-brand-50 text-slate-600 hover:text-brand-700 border border-slate-200 hover:border-brand-200 transition-all shadow-2xs">
+          Japanese (Auto-Detect)
+        </button>
+        <button type="button" data-sample="L'apprentissage automatique permet aux ordinateurs d'apprendre à partir de données sans être explicitement programmés." data-lang="auto" class="sample-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white hover:bg-brand-50 text-slate-600 hover:text-brand-700 border border-slate-200 hover:border-brand-200 transition-all shadow-2xs">
+          French Tech
+        </button>
+      </div>
+    </section>
+
+    <!-- Main Translator Card -->
+    <section class="bg-white rounded-2xl shadow-lg shadow-slate-200/70 border border-slate-200 overflow-hidden">
+      
+      <!-- Language Selector Control Bar -->
+      <div class="bg-slate-50/80 border-b border-slate-200 px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        
+        <!-- Source Language Dropdown -->
+        <div class="flex-1 flex items-center gap-2">
+          <div class="relative flex-1">
+            <label for="sourceLang" class="sr-only">Source Language</label>
+            <select
+              id="sourceLang"
+              class="w-full appearance-none bg-white border border-slate-200 hover:border-brand-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 rounded-xl px-4 py-2.5 pr-10 text-sm font-semibold text-slate-700 transition-all cursor-pointer outline-none"
+            >
+              <!-- Populated via JavaScript -->
+            </select>
+            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-400">
+              <i class="fa-solid fa-chevron-down text-xs"></i>
+            </div>
+          </div>
+          <!-- Detected Language Pill -->
+          <span id="detectedBadge" class="hidden shrink-0 items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <i class="fa-solid fa-wand-magic-sparkles text-[11px]"></i>
+            <span id="detectedLangText">Detected</span>
+          </span>
+        </div>
+
+        <!-- Swap Languages Button -->
+        <div class="flex items-center justify-center">
+          <button
+            id="swapBtn"
+            type="button"
+            class="w-10 h-10 rounded-xl bg-white hover:bg-brand-50 active:scale-95 text-slate-600 hover:text-brand-600 border border-slate-200 hover:border-brand-300 flex items-center justify-center transition-all shadow-2xs"
+            title="Swap languages"
+            aria-label="Swap source and target languages"
+          >
+            <i class="fa-solid fa-right-left text-sm transition-transform duration-300" id="swapIcon"></i>
+          </button>
+        </div>
+
+        <!-- Target Language Dropdown -->
+        <div class="flex-1 flex items-center gap-2">
+          <div class="relative flex-1">
+            <label for="targetLang" class="sr-only">Target Language</label>
+            <select
+              id="targetLang"
+              class="w-full appearance-none bg-white border border-slate-200 hover:border-brand-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 rounded-xl px-4 py-2.5 pr-10 text-sm font-semibold text-brand-700 transition-all cursor-pointer outline-none"
+            >
+              <!-- Populated via JavaScript -->
+            </select>
+            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-400">
+              <i class="fa-solid fa-chevron-down text-xs"></i>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Dual Text Panels Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+        
+        <!-- Left Panel: Input Text -->
+        <div class="flex flex-col p-4 sm:p-6 min-h-[260px] sm:min-h-[300px] bg-white relative">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Enter Text</span>
+            <button
+              id="clearBtn"
+              type="button"
+              class="hidden text-xs font-medium text-slate-400 hover:text-rose-600 px-2 py-1 rounded-lg hover:bg-rose-50 transition-colors items-center gap-1"
+              title="Clear input text"
+            >
+              <i class="fa-solid fa-trash-can"></i> Clear
+            </button>
+          </div>
+
+          <textarea
+            id="sourceText"
+            maxlength="5000"
+            placeholder="Type or paste text here to translate..."
+            class="w-full flex-1 resize-none border-0 focus:ring-0 p-0 text-base sm:text-lg text-slate-800 placeholder-slate-400 leading-relaxed outline-none bg-transparent"
+          ></textarea>
+
+          <!-- Input Bottom Toolbar -->
+          <div class="pt-4 mt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <!-- Input Text-to-Speech Button -->
+              <button
+                id="speakSourceBtn"
+                type="button"
+                disabled
+                class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-brand-700 hover:bg-brand-50 disabled:opacity-40 disabled:pointer-events-none border border-slate-200 transition-all"
+                title="Listen to source text"
+              >
+                <i class="fa-solid fa-volume-high" id="speakSourceIcon"></i>
+                <span id="speakSourceLabel">Listen</span>
+              </button>
+
+              <!-- Copy Input Button -->
+              <button
+                id="copySourceBtn"
+                type="button"
+                disabled
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none border border-slate-200 transition-all"
+                title="Copy source text"
+              >
+                <i class="fa-regular fa-copy"></i>
+                <span>Copy</span>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <span id="charCounter" class="text-xs font-medium text-slate-400">0 / 5000</span>
+              <button
+                id="translateBtn"
+                type="button"
+                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 active:scale-[0.99] shadow-md shadow-brand-600/25 transition-all cursor-pointer"
+              >
+                <i class="fa-solid fa-language"></i>
+                <span>Translate</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Panel: Translated Output -->
+        <div class="flex flex-col p-4 sm:p-6 min-h-[260px] sm:min-h-[300px] bg-slate-50/60 relative">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-brand-600 flex items-center gap-1.5">
+              <i class="fa-solid fa-robot"></i> AI Translation
+            </span>
+            <span id="realtimeIndicator" class="hidden items-center gap-1.5 text-xs font-medium text-brand-600">
+              <span class="w-2 h-2 rounded-full bg-brand-600 animate-ping"></span>
+              Translating...
+            </span>
+          </div>
+
+          <!-- Loading Skeleton -->
+          <div id="loadingSkeleton" class="hidden flex-1 flex-col justify-center gap-3 py-4">
+            <div class="h-4 bg-slate-200 rounded-full w-4/5 animate-pulse"></div>
+            <div class="h-4 bg-slate-200 rounded-full w-3/5 animate-pulse"></div>
+            <div class="h-4 bg-slate-200 rounded-full w-2/3 animate-pulse"></div>
+          </div>
+
+          <!-- Translated Text Display -->
+          <div
+            id="targetOutput"
+            class="w-full flex-1 text-base sm:text-lg text-slate-900 leading-relaxed whitespace-pre-wrap break-words select-text"
+          ><span class="text-slate-400 italic font-normal text-base">Translation will appear here...</span></div>
+
+          <!-- Output Bottom Toolbar -->
+          <div class="pt-4 mt-2 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <!-- Output Text-to-Speech Button -->
+              <button
+                id="speakTargetBtn"
+                type="button"
+                disabled
+                class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:text-brand-700 hover:bg-brand-50 disabled:opacity-40 disabled:pointer-events-none border border-slate-200 shadow-2xs transition-all"
+                title="Listen to translated text"
+              >
+                <i class="fa-solid fa-volume-high" id="speakTargetIcon"></i>
+                <span id="speakTargetLabel">Listen</span>
+              </button>
+
+              <!-- Copy Translation Button -->
+              <button
+                id="copyTargetBtn"
+                type="button"
+                disabled
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:text-brand-700 hover:bg-brand-50 disabled:opacity-40 disabled:pointer-events-none border border-slate-200 shadow-2xs transition-all"
+                title="Copy translated text"
+              >
+                <i class="fa-regular fa-copy" id="copyTargetIcon"></i>
+                <span id="copyTargetLabel">Copy Translation</span>
+              </button>
+            </div>
+
+            <!-- Auto-Translate Toggle -->
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-medium text-slate-600">
+              <input type="checkbox" id="autoTranslateToggle" checked class="rounded text-brand-600 focus:ring-brand-500 w-4 h-4 border-slate-300 cursor-pointer" />
+              <span>Real-time auto-translate</span>
+            </label>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Recent Translation History Drawer / Section -->
+    <section id="historySection" class="hidden mt-6 bg-white rounded-2xl border border-slate-200 shadow-md overflow-hidden transition-all">
+      <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-clock-rotate-left text-brand-600"></i>
+          <h2 class="text-sm font-bold text-slate-800">Recent Translations</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="clearHistoryBtn"
+            type="button"
+            class="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg transition-colors"
+          >
+            Clear All
+          </button>
+          <button
+            id="closeHistoryBtn"
+            type="button"
+            class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg"
+            title="Close history"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+      <div id="historyList" class="divide-y divide-slate-100 max-h-80 overflow-y-auto">
+        <div class="p-8 text-center text-sm text-slate-400">
+          No recent translations yet. Start typing above to translate!
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-5 mt-auto">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p>
+        Built for <span class="font-semibold text-slate-700">CodeAlpha Artificial Intelligence Internship</span> — Task 1: Language Translation Tool
+      </p>
+      <p class="flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        Powered by Gemini AI & Web Speech API
+      </p>
+    </div>
+  </footer>
+
+  <!-- Application Logic -->
+  <script>
+    /**
+     * Supported Languages Configuration
+     * Includes language name, display label, and BCP-47 locale tag for Web Speech API TTS.
+     */
+    const LANGUAGES = [
+      { code: 'auto', name: 'Auto-Detect', tts: 'en-US' },
+      { code: 'English', name: 'English', tts: 'en-US' },
+      { code: 'Spanish', name: 'Spanish (Español)', tts: 'es-ES' },
+      { code: 'French', name: 'French (Français)', tts: 'fr-FR' },
+      { code: 'German', name: 'German (Deutsch)', tts: 'de-DE' },
+      { code: 'Hindi', name: 'Hindi (हिन्दी)', tts: 'hi-IN' },
+      { code: 'Tamil', name: 'Tamil (தமிழ்)', tts: 'ta-IN' },
+      { code: 'Telugu', name: 'Telugu (తెలుగు)', tts: 'te-IN' },
+      { code: 'Bengali', name: 'Bengali (বাংলা)', tts: 'bn-IN' },
+      { code: 'Marathi', name: 'Marathi (मराठी)', tts: 'mr-IN' },
+      { code: 'Mandarin Chinese', name: 'Chinese (Simplified 中文)', tts: 'zh-CN' },
+      { code: 'Japanese', name: 'Japanese (日本語)', tts: 'ja-JP' },
+      { code: 'Korean', name: 'Korean (한국어)', tts: 'ko-KR' },
+      { code: 'Arabic', name: 'Arabic (العربية)', tts: 'ar-SA' },
+      { code: 'Russian', name: 'Russian (Русский)', tts: 'ru-RU' },
+      { code: 'Portuguese', name: 'Portuguese (Português)', tts: 'pt-BR' },
+      { code: 'Italian', name: 'Italian (Italiano)', tts: 'it-IT' },
+      { code: 'Dutch', name: 'Dutch (Nederlands)', tts: 'nl-NL' },
+      { code: 'Turkish', name: 'Turkish (Türkçe)', tts: 'tr-TR' },
+      { code: 'Vietnamese', name: 'Vietnamese (Tiếng Việt)', tts: 'vi-VN' },
+      { code: 'Thai', name: 'Thai (ไทย)', tts: 'th-TH' },
+      { code: 'Indonesian', name: 'Indonesian (Bahasa Indonesia)', tts: 'id-ID' },
+      { code: 'Polish', name: 'Polish (Polski)', tts: 'pl-PL' },
+      { code: 'Ukrainian', name: 'Ukrainian (Українська)', tts: 'uk-UA' }
+    ];
+
+    // DOM References
+    const sourceLangEl = document.getElementById('sourceLang');
+    const targetLangEl = document.getElementById('targetLang');
+    const swapBtn = document.getElementById('swapBtn');
+    const swapIcon = document.getElementById('swapIcon');
+    const sourceTextEl = document.getElementById('sourceText');
+    const targetOutputEl = document.getElementById('targetOutput');
+    const charCounterEl = document.getElementById('charCounter');
+    const clearBtn = document.getElementById('clearBtn');
+    const translateBtn = document.getElementById('translateBtn');
+    const autoTranslateToggle = document.getElementById('autoTranslateToggle');
+
+    // Indicators & Badges
+    const detectedBadge = document.getElementById('detectedBadge');
+    const detectedLangText = document.getElementById('detectedLangText');
+    const realtimeIndicator = document.getElementById('realtimeIndicator');
+    const loadingSkeleton = document.getElementById('loadingSkeleton');
+    const statusBanner = document.getElementById('statusBanner');
+    const statusIcon = document.getElementById('statusIcon');
+    const statusText = document.getElementById('statusText');
+    const closeBannerBtn = document.getElementById('closeBannerBtn');
+
+    // Action Buttons (TTS & Copy)
+    const speakSourceBtn = document.getElementById('speakSourceBtn');
+    const speakSourceIcon = document.getElementById('speakSourceIcon');
+    const speakSourceLabel = document.getElementById('speakSourceLabel');
+    const copySourceBtn = document.getElementById('copySourceBtn');
+
+    const speakTargetBtn = document.getElementById('speakTargetBtn');
+    const speakTargetIcon = document.getElementById('speakTargetIcon');
+    const speakTargetLabel = document.getElementById('speakTargetLabel');
+    const copyTargetBtn = document.getElementById('copyTargetBtn');
+    const copyTargetIcon = document.getElementById('copyTargetIcon');
+    const copyTargetLabel = document.getElementById('copyTargetLabel');
+
+    // History Drawer Elements
+    const historyToggleBtn = document.getElementById('historyToggleBtn');
+    const historySection = document.getElementById('historySection');
+    const historyList = document.getElementById('historyList');
+    const historyBadge = document.getElementById('historyBadge');
+    const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+    const closeHistoryBtn = document.getElementById('closeHistoryBtn');
+
+    // Application State
+    let currentTranslation = '';
+    let detectedSourceLanguage = '';
+    let debounceTimer = null;
+    let activeAbortController = null;
+    let translationHistory = [];
+    let isSwappedRotated = false;
+
+    /**
+     * Initialize language dropdowns and load saved history
+     */
+    function init() {
+      // Populate Source Dropdown (includes Auto-Detect)
+      LANGUAGES.forEach(lang => {
+        const option = document.createElement('option');
+        option.value = lang.code;
+        option.textContent = lang.name;
+        sourceLangEl.appendChild(option);
+      });
+
+      // Populate Target Dropdown (excludes Auto-Detect)
+      LANGUAGES.filter(lang => lang.code !== 'auto').forEach(lang => {
+        const option = document.createElement('option');
+        option.value = lang.code;
+        option.textContent = lang.name;
+        targetLangEl.appendChild(option);
+      });
+
+      // Default Selections: Auto-Detect -> Spanish
+      sourceLangEl.value = 'auto';
+      targetLangEl.value = 'Spanish';
+
+      // Load history from localStorage safely
+      try {
+        const saved = localStorage.getItem('codealpha_translation_history');
+        if (saved) {
+          translationHistory = JSON.parse(saved);
+          renderHistory();
+        }
+      } catch (e) {
+        translationHistory = [];
+      }
+    }
+
+    /**
+     * Display status or error banner without using alert()
+     */
+    function showBanner(message, type = 'error') {
+      statusBanner.classList.remove('hidden', 'bg-rose-50', 'border-rose-200', 'text-rose-800', 'bg-amber-50', 'border-amber-200', 'text-amber-800', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+      statusIcon.className = 'fa-solid text-lg';
+
+      if (type === 'error') {
+        statusBanner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+        statusIcon.classList.add('fa-circle-exclamation');
+      } else if (type === 'warning') {
+        statusBanner.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-800');
+        statusIcon.classList.add('fa-triangle-exclamation');
+      } else {
+        statusBanner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+        statusIcon.classList.add('fa-circle-check');
+      }
+
+      statusText.textContent = message;
+    }
+
+    function hideBanner() {
+      statusBanner.classList.add('hidden');
+    }
+
+    /**
+     * Helper: Fetch with Exponential Backoff for Gemini API reliability
+     */
+    async function fetchWithRetry(url, options, maxRetries = 3) {
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch(url, options);
+          if (!response.ok) {
+            if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
+              await new Promise(res => setTimeout(res, delay));
+              delay *= 2;
+              continue;
+            }
+            const errData = await response.json().catch(() => ({}));
+            throw new Error(errData?.error?.message || `API Error (${response.status})`);
+          }
+          return await response.json();
+        } catch (err) {
+          if (err.name === 'AbortError') throw err;
+          if (attempt === maxRetries) throw err;
+          await new Promise(res => setTimeout(res, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    /**
+     * Perform AI Translation using Gemini API with Structured JSON Output
+     */
+    async function performTranslation() {
+      const text = sourceTextEl.value.trim();
+      hideBanner();
+
+      if (!text) {
+        resetOutput();
+        return;
+      }
+
+      const sourceLang = sourceLangEl.value;
+      const targetLang = targetLangEl.value;
+
+      // If user explicitly picked same source and target language
+      if (sourceLang !== 'auto' && sourceLang === targetLang) {
+        currentTranslation = text;
+        detectedSourceLanguage = sourceLang;
+        displayTranslationResult(text, sourceLang, false);
+        return;
+      }
+
+      // Cancel any ongoing request
+      if (activeAbortController) {
+        activeAbortController.abort();
+      }
+      activeAbortController = new AbortController();
+
+      setLoadingState(true);
+
+      const apiKey = ""; // Runtime-provided Gemini API key
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const systemInstruction = `You are an expert, high-accuracy multilingual neural translation engine.
+Translate the user's text naturally, accurately, and contextually into the requested target language while preserving tone, formatting, punctuation, and line breaks.
+If the source language is specified as 'auto', accurately identify the primary language of the input text (e.g., "English", "Spanish", "Tamil", "Japanese").
+Return ONLY valid JSON matching the requested schema.`;
+
+      const userPrompt = `Source Language: ${sourceLang}
+Target Language: ${targetLang}
+Text to translate:
+"""
+${text}
+"""`;
+
+      const payload = {
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: {
+          parts: [{ text: systemInstruction }]
+        },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              detectedLanguage: {
+                type: "STRING",
+                description: "The detected or confirmed source language name in English (e.g., English, Spanish, French, Hindi, Tamil)."
+              },
+              translatedText: {
+                type: "STRING",
+                description: "The accurate, natural-sounding translation in the target language."
+              }
+            },
+            required: ["detectedLanguage", "translatedText"]
+          }
+        }
+      };
+
+      try {
+        const result = await fetchWithRetry(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: activeAbortController.signal
+        });
+
+        const rawJsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawJsonText) {
+          throw new Error("Received an empty response from the translation service.");
+        }
+
+        const parsed = JSON.parse(rawJsonText);
+        const translated = parsed.translatedText || '';
+        const detected = parsed.detectedLanguage || (sourceLang === 'auto' ? 'Detected' : sourceLang);
+
+        currentTranslation = translated;
+        detectedSourceLanguage = detected;
+
+        displayTranslationResult(translated, detected, sourceLang === 'auto');
+        saveToHistory({
+          sourceText: text,
+          translatedText: translated,
+          sourceLang: sourceLang === 'auto' ? `${detected} (Auto)` : sourceLang,
+          targetLang: targetLang,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        });
+      } catch (error) {
+        if (error.name === 'AbortError') return;
+        setLoadingState(false);
+        showBanner(`Translation failed: ${error.message || 'Please check your connection and try again.'}`, 'error');
+      }
+    }
+
+    /**
+     * Update UI with translated output and detected language badge
+     */
+    function displayTranslationResult(translatedText, detectedLang, wasAutoDetected) {
+      setLoadingState(false);
+      targetOutputEl.textContent = translatedText;
+
+      if (wasAutoDetected && detectedLang) {
+        detectedLangText.textContent = `${detectedLang} detected`;
+        detectedBadge.classList.remove('hidden');
+        detectedBadge.classList.add('inline-flex');
+      } else {
+        detectedBadge.classList.add('hidden');
+        detectedBadge.classList.remove('inline-flex');
+      }
+
+      const hasOutput = Boolean(translatedText.trim());
+      speakTargetBtn.disabled = !hasOutput;
+      copyTargetBtn.disabled = !hasOutput;
+    }
+
+    /**
+     * Toggle loading skeleton and spinner indicators
+     */
+    function setLoadingState(isLoading) {
+      if (isLoading) {
+        realtimeIndicator.classList.remove('hidden');
+        realtimeIndicator.classList.add('inline-flex');
+        loadingSkeleton.classList.remove('hidden');
+        loadingSkeleton.classList.add('flex');
+        targetOutputEl.classList.add('hidden');
+        translateBtn.disabled = true;
+        translateBtn.classList.add('opacity-75');
+      } else {
+        realtimeIndicator.classList.add('hidden');
+        realtimeIndicator.classList.remove('inline-flex');
+        loadingSkeleton.classList.add('hidden');
+        loadingSkeleton.classList.remove('flex');
+        targetOutputEl.classList.remove('hidden');
+        translateBtn.disabled = false;
+        translateBtn.classList.remove('opacity-75');
+      }
+    }
+
+    /**
+     * Reset output area to default placeholder state
+     */
+    function resetOutput() {
+      currentTranslation = '';
+      detectedSourceLanguage = '';
+      setLoadingState(false);
+      detectedBadge.classList.add('hidden');
+      detectedBadge.classList.remove('inline-flex');
+      targetOutputEl.innerHTML = '<span class="text-slate-400 italic font-normal text-base">Translation will appear here...</span>';
+      speakTargetBtn.disabled = true;
+      copyTargetBtn.disabled = true;
+    }
+
+    /**
+     * Copy text to clipboard using fallback-safe document.execCommand('copy')
+     */
+    function copyTextToClipboard(text, buttonType) {
+      if (!text) return;
+
+      const tempTextArea = document.createElement('textarea');
+      tempTextArea.value = text;
+      tempTextArea.style.position = 'fixed';
+      tempTextArea.style.left = '-9999px';
+      document.body.appendChild(tempTextArea);
+      tempTextArea.select();
+
+      try {
+        document.execCommand('copy');
+        if (buttonType === 'target') {
+          copyTargetIcon.className = 'fa-solid fa-check text-emerald-600';
+          copyTargetLabel.textContent = 'Copied!';
+          copyTargetBtn.classList.add('border-emerald-300', 'bg-emerald-50', 'text-emerald-700');
+
+          setTimeout(() => {
+            copyTargetIcon.className = 'fa-regular fa-copy';
+            copyTargetLabel.textContent = 'Copy Translation';
+            copyTargetBtn.classList.remove('border-emerald-300', 'bg-emerald-50', 'text-emerald-700');
+          }, 2000);
+        } else {
+          const span = copySourceBtn.querySelector('span');
+          const icon = copySourceBtn.querySelector('i');
+          icon.className = 'fa-solid fa-check text-emerald-600';
+          span.textContent = 'Copied!';
+          setTimeout(() => {
+            icon.className = 'fa-regular fa-copy';
+            span.textContent = 'Copy';
+          }, 2000);
+        }
+      } catch (err) {
+        showBanner('Unable to copy text to clipboard.', 'warning');
+      } finally {
+        document.body.removeChild(tempTextArea);
+      }
+    }
+
+    /**
+     * Get BCP-47 TTS locale code from language name
+     */
+    function getTtsLocale(langName) {
+      if (!langName) return 'en-US';
+      const normalized = langName.toLowerCase();
+      const found = LANGUAGES.find(
+        l => l.code.toLowerCase() === normalized || l.name.toLowerCase().includes(normalized)
+      );
+      return found ? found.tts : 'en-US';
+    }
+
+    /**
+     * Text-to-Speech (TTS) Audio Playback via Web Speech API
+     */
+    function speakText(text, langName, isTarget = true) {
+      if (!('speechSynthesis' in window)) {
+        showBanner('Text-to-Speech is not supported in your current browser.', 'warning');
+        return;
+      }
+
+      // If already speaking, stop playback
+      if (window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+        resetTtsButtons();
+        return;
+      }
+
+      if (!text.trim()) return;
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = getTtsLocale(langName);
+      utterance.rate = 0.98;
+
+      const btn = isTarget ? speakTargetBtn : speakSourceBtn;
+      const icon = isTarget ? speakTargetIcon : speakSourceIcon;
+      const label = isTarget ? speakTargetLabel : speakSourceLabel;
+
+      utterance.onstart = () => {
+        resetTtsButtons();
+        btn.classList.add('border-brand-400', 'bg-brand-50', 'text-brand-700');
+        icon.className = 'fa-solid fa-volume-high animate-bounce text-brand-600';
+        label.textContent = 'Speaking...';
+      };
+
+      utterance.onend = () => {
+        resetTtsButtons();
+      };
+
+      utterance.onerror = () => {
+        resetTtsButtons();
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function resetTtsButtons() {
+      speakSourceBtn.classList.remove('border-brand-400', 'bg-brand-50', 'text-brand-700');
+      speakSourceIcon.className = 'fa-solid fa-volume-high';
+      speakSourceLabel.textContent = 'Listen';
+
+      speakTargetBtn.classList.remove('border-brand-400', 'bg-brand-50', 'text-brand-700');
+      speakTargetIcon.className = 'fa-solid fa-volume-high';
+      speakTargetLabel.textContent = 'Listen';
+    }
+
+    /**
+     * Swap source and target languages & text
+     */
+    function handleSwapLanguages() {
+      isSwappedRotated = !isSwappedRotated;
+      swapIcon.style.transform = isSwappedRotated ? 'rotate(180deg)' : 'rotate(0deg)';
+
+      const currentSource = sourceLangEl.value;
+      const currentTarget = targetLangEl.value;
+
+      // Determine new source and target language codes
+      let newSource = currentTarget;
+      let newTarget = currentSource === 'auto'
+        ? (detectedSourceLanguage && LANGUAGES.some(l => l.code === detectedSourceLanguage) ? detectedSourceLanguage : 'English')
+        : currentSource;
+
+      // Prevent identical source & target if fallback collided
+      if (newSource === newTarget) {
+        newTarget = newSource === 'English' ? 'Spanish' : 'English';
+      }
+
+      sourceLangEl.value = newSource;
+      targetLangEl.value = newTarget;
+
+      // Swap text contents if there is an active translation
+      if (currentTranslation.trim()) {
+        sourceTextEl.value = currentTranslation;
+        updateInputControls();
+        performTranslation();
+      }
+    }
+
+    /**
+     * Update character counter and input toolbar button states
+     */
+    function updateInputControls() {
+      const length = sourceTextEl.value.length;
+      charCounterEl.textContent = `${length} / 5000`;
+
+      const hasText = length > 0;
+      clearBtn.classList.toggle('hidden', !hasText);
+      clearBtn.classList.toggle('inline-flex', hasText);
+      speakSourceBtn.disabled = !hasText;
+      copySourceBtn.disabled = !hasText;
+    }
+
+    /**
+     * History Management
+     */
+    function saveToHistory(entry) {
+      // Avoid duplicate consecutive identical entries
+      if (
+        translationHistory.length > 0 &&
+        translationHistory[0].sourceText === entry.sourceText &&
+        translationHistory[0].targetLang === entry.targetLang
+      ) {
+        return;
+      }
+
+      translationHistory.unshift(entry);
+      if (translationHistory.length > 15) {
+        translationHistory.pop();
+      }
+
+      try {
+        localStorage.setItem('codealpha_translation_history', JSON.stringify(translationHistory));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+      renderHistory();
+    }
+
+    function renderHistory() {
+      historyBadge.textContent = translationHistory.length;
+
+      if (translationHistory.length === 0) {
+        historyList.innerHTML = `
+          <div class="p-8 text-center text-sm text-slate-400">
+            No recent translations yet. Start typing above to translate!
+          </div>`;
+        return;
+      }
+
+      historyList.innerHTML = '';
+      translationHistory.forEach((item, index) => {
+        const row = document.createElement('div');
+        row.className = 'p-4 hover:bg-slate-50 transition-colors cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        row.innerHTML = `
+          <div class="space-y-1 min-w-0 flex-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-brand-600">
+              <span>${escapeHtml(item.sourceLang)}</span>
+              <i class="fa-solid fa-arrow-right text-[10px] text-slate-400"></i>
+              <span>${escapeHtml(item.targetLang)}</span>
+              <span class="text-slate-400 font-normal ml-1">• ${escapeHtml(item.timestamp)}</span>
+            </div>
+            <p class="text-sm text-slate-600 truncate">${escapeHtml(item.sourceText)}</p>
+            <p class="text-sm font-medium text-slate-900 truncate">${escapeHtml(item.translatedText)}</p>
+          </div>
+          <button type="button" class="self-start sm:self-center shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-brand-600 bg-brand-50 hover:bg-brand-100 transition-colors">
+            Restore
+          </button>
+        `;
+
+        row.addEventListener('click', () => {
+          sourceTextEl.value = item.sourceText;
+          targetLangEl.value = item.targetLang;
+          const cleanSource = item.sourceLang.replace(' (Auto)', '');
+          const matchedLang = LANGUAGES.find(l => l.code === cleanSource);
+          sourceLangEl.value = item.sourceLang.includes('(Auto)') ? 'auto' : (matchedLang ? matchedLang.code : 'auto');
+          updateInputControls();
+          performTranslation();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        historyList.appendChild(row);
+      });
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // Event Listeners
+    sourceTextEl.addEventListener('input', () => {
+      updateInputControls();
+      clearTimeout(debounceTimer);
+
+      if (!sourceTextEl.value.trim()) {
+        resetOutput();
+        return;
+      }
+
+      if (autoTranslateToggle.checked) {
+        debounceTimer = setTimeout(() => {
+          performTranslation();
+        }, 650);
+      }
+    });
+
+    // Keyboard shortcut: Ctrl+Enter or Cmd+Enter to translate immediately
+    sourceTextEl.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        clearTimeout(debounceTimer);
+        performTranslation();
+      }
+    });
+
+    translateBtn.addEventListener('click', () => {
+      clearTimeout(debounceTimer);
+      performTranslation();
+    });
+
+    sourceLangEl.addEventListener('change', () => {
+      if (sourceTextEl.value.trim()) {
+        performTranslation();
+      }
+    });
+
+    targetLangEl.addEventListener('change', () => {
+      if (sourceTextEl.value.trim()) {
+        performTranslation();
+      }
+    });
+
+    swapBtn.addEventListener('click', handleSwapLanguages);
+
+    clearBtn.addEventListener('click', () => {
+      window.speechSynthesis?.cancel();
+      resetTtsButtons();
+      sourceTextEl.value = '';
+      updateInputControls();
+      resetOutput();
+      hideBanner();
+      sourceTextEl.focus();
+    });
+
+    copySourceBtn.addEventListener('click', () => {
+      copyTextToClipboard(sourceTextEl.value, 'source');
+    });
+
+    copyTargetBtn.addEventListener('click', () => {
+      copyTextToClipboard(currentTranslation, 'target');
+    });
+
+    speakSourceBtn.addEventListener('click', () => {
+      const langToSpeak = sourceLangEl.value === 'auto' ? (detectedSourceLanguage || 'English') : sourceLangEl.value;
+      speakText(sourceTextEl.value, langToSpeak, false);
+    });
+
+    speakTargetBtn.addEventListener('click', () => {
+      speakText(currentTranslation, targetLangEl.value, true);
+    });
+
+    // Sample Phrases
+    document.querySelectorAll('.sample-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const sampleText = btn.getAttribute('data-sample');
+        const sampleLang = btn.getAttribute('data-lang') || 'auto';
+        sourceLangEl.value = sampleLang;
+        sourceTextEl.value = sampleText;
+        updateInputControls();
+        performTranslation();
+      });
+    });
+
+    // History Drawer Toggles
+    historyToggleBtn.addEventListener('click', () => {
+      historySection.classList.toggle('hidden');
+      if (!historySection.classList.contains('hidden')) {
+        historySection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+
+    closeHistoryBtn.addEventListener('click', () => {
+      historySection.classList.add('hidden');
+    });
+
+    clearHistoryBtn.addEventListener('click', () => {
+      translationHistory = [];
+      try {
+        localStorage.removeItem('codealpha_translation_history');
+      } catch (e) {}
+      renderHistory();
+    });
+
+    closeBannerBtn.addEventListener('click', hideBanner);
+
+    // Initialize App on Load
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
